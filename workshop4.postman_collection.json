@@ -1,0 +1,923 @@
+{
+  "info": {
+    "name": "Workshop4",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "emailA",
+      "value": "usera@test.com"
+    },
+    {
+      "key": "emailB",
+      "value": "userb@test.com"
+    },
+    {
+      "key": "pw",
+      "value": "password123"
+    },
+    {
+      "key": "course_id",
+      "value": "1"
+    },
+    {
+      "key": "csrf",
+      "value": ""
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const csrf = pm.collectionVariables.get('csrf');",
+          "if (csrf) pm.request.headers.upsert({ key: 'X-CSRF-TOKEN', value: csrf });",
+          "const t = pm.cookies.get('XSRF-TOKEN');",
+          "if (!csrf && t) pm.request.headers.upsert({ key: 'X-XSRF-TOKEN', value: decodeURIComponent(t) });",
+          "pm.request.headers.upsert({ key: 'Accept', value: 'application/json' });"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const m = pm.response.text().match(/name=\"_token\" value=\"([^\"]+)\"/);",
+          "if (m) pm.collectionVariables.set('csrf', m[1]);"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "00 GET login (get cookies)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base}}/login",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "login"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected status [200]', () => pm.expect([200]).to.include(pm.response.code));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 Register User A",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base}}/register",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "register"
+          ]
+        },
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "name",
+              "value": "User A",
+              "type": "text"
+            },
+            {
+              "key": "email",
+              "value": "{{emailA}}",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "{{pw}}",
+              "type": "text"
+            },
+            {
+              "key": "password_confirmation",
+              "value": "{{pw}}",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected status [200]', () => pm.expect([200]).to.include(pm.response.code));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Logout",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base}}/logout",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "logout"
+          ]
+        },
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": []
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected status [200]', () => pm.expect([200]).to.include(pm.response.code));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Register duplicate email",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base}}/register",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "register"
+          ]
+        },
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "name",
+              "value": "X",
+              "type": "text"
+            },
+            {
+              "key": "email",
+              "value": "{{emailA}}",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "{{pw}}",
+              "type": "text"
+            },
+            {
+              "key": "password_confirmation",
+              "value": "{{pw}}",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected status [422]', () => pm.expect([422]).to.include(pm.response.code));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Register invalid email",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base}}/register",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "register"
+          ]
+        },
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "name",
+              "value": "X",
+              "type": "text"
+            },
+            {
+              "key": "email",
+              "value": "abc",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "{{pw}}",
+              "type": "text"
+            },
+            {
+              "key": "password_confirmation",
+              "value": "{{pw}}",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected status [422]', () => pm.expect([422]).to.include(pm.response.code));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Register missing fields",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base}}/register",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "register"
+          ]
+        },
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": []
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected status [422]', () => pm.expect([422]).to.include(pm.response.code));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Register mismatched passwords",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base}}/register",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "register"
+          ]
+        },
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "name",
+              "value": "X",
+              "type": "text"
+            },
+            {
+              "key": "email",
+              "value": "new@test.com",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "{{pw}}",
+              "type": "text"
+            },
+            {
+              "key": "password_confirmation",
+              "value": "different",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected status [422]', () => pm.expect([422]).to.include(pm.response.code));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 Protected GET courses",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base}}/courses",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "courses"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected status [401]', () => pm.expect([401]).to.include(pm.response.code));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 Protected GET students",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base}}/students",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "students"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected status [401]', () => pm.expect([401]).to.include(pm.response.code));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 Login wrong password",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base}}/login",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "login"
+          ]
+        },
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "email",
+              "value": "{{emailA}}",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "wrongpass",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected status [200]', () => pm.expect([200]).to.include(pm.response.code));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 Login User A",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base}}/login",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "login"
+          ]
+        },
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "email",
+              "value": "{{emailA}}",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "{{pw}}",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected status [200]', () => pm.expect([200]).to.include(pm.response.code));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 A creates course",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base}}/courses",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "courses"
+          ]
+        },
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "name",
+              "value": "Course of A",
+              "type": "text"
+            },
+            {
+              "key": "description",
+              "value": "Test",
+              "type": "text"
+            },
+            {
+              "key": "duration",
+              "value": "5",
+              "type": "text"
+            },
+            {
+              "key": "fee",
+              "value": "100",
+              "type": "text"
+            },
+            {
+              "key": "difficulty",
+              "value": "Easy",
+              "type": "text"
+            },
+            {
+              "key": "is_active",
+              "value": "1",
+              "type": "text"
+            },
+            {
+              "key": "user_id",
+              "value": "1",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected status [200]', () => pm.expect([200]).to.include(pm.response.code));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 Logout",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base}}/logout",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "logout"
+          ]
+        },
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": []
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected status [200]', () => pm.expect([200]).to.include(pm.response.code));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 GET courses after logout",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base}}/courses",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "courses"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected status [401]', () => pm.expect([401]).to.include(pm.response.code));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 Register User B with role=admin",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base}}/register",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "register"
+          ]
+        },
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "name",
+              "value": "User B",
+              "type": "text"
+            },
+            {
+              "key": "email",
+              "value": "{{emailB}}",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "{{pw}}",
+              "type": "text"
+            },
+            {
+              "key": "password_confirmation",
+              "value": "{{pw}}",
+              "type": "text"
+            },
+            {
+              "key": "role",
+              "value": "admin",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected status [200]', () => pm.expect([200]).to.include(pm.response.code));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 B views A's course",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base}}/courses/{{course_id}}",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "courses",
+            "{{course_id}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected status [403]', () => pm.expect([403]).to.include(pm.response.code));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16 B updates A's course",
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "url": {
+          "raw": "{{base}}/courses/{{course_id}}",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "courses",
+            "{{course_id}}"
+          ]
+        },
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "name",
+              "value": "Hacked",
+              "type": "text"
+            },
+            {
+              "key": "description",
+              "value": "Test",
+              "type": "text"
+            },
+            {
+              "key": "duration",
+              "value": "5",
+              "type": "text"
+            },
+            {
+              "key": "fee",
+              "value": "100",
+              "type": "text"
+            },
+            {
+              "key": "difficulty",
+              "value": "Easy",
+              "type": "text"
+            },
+            {
+              "key": "is_active",
+              "value": "1",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected status [403]', () => pm.expect([403]).to.include(pm.response.code));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 B deletes A's course",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{base}}/courses/{{course_id}}",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "courses",
+            "{{course_id}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected status [403]', () => pm.expect([403]).to.include(pm.response.code));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "18 Logout",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base}}/logout",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "logout"
+          ]
+        },
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": []
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected status [200]', () => pm.expect([200]).to.include(pm.response.code));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "19 Login Admin",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base}}/login",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "login"
+          ]
+        },
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "email",
+              "value": "admin@example.com",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "Admin@123",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected status [200]', () => pm.expect([200]).to.include(pm.response.code));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "20 Admin GET courses",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base}}/courses",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "courses"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected status [200]', () => pm.expect([200]).to.include(pm.response.code));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "21 Admin deletes A's course",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{base}}/courses/{{course_id}}",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "courses",
+            "{{course_id}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected status [200]', () => pm.expect([200]).to.include(pm.response.code));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
